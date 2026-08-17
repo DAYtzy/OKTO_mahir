@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DAYtzy TT Downloader</title>
+<style>
+  :root{
+    --cyan:#00fff2;
+    --purple:#a259ff;
+    --gold:#ffd700;
+    --bg:#05050a;
+    --card:#0d0d16;
+    --border:#1c1c2b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:radial-gradient(circle at 20% 0%, #12081f 0%, #05050a 55%);
+    min-height:100vh;
+    font-family:'Segoe UI',system-ui,sans-serif;
+    color:#e8e8ff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 16px 60px;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:'';
+    position:fixed;inset:0;
+    background:
+      radial-gradient(circle at 10% 20%, rgba(0,255,242,0.08), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(162,89,255,0.10), transparent 40%);
+    pointer-events:none;
+    z-index:0;
+  }
+  .brand{
+    position:relative;z-index:1;
+    text-align:center;
+    margin-bottom:6px;
+    letter-spacing:2px;
+    font-size:12px;
+    color:var(--gold);
+    text-transform:uppercase;
+    opacity:.85;
+  }
+  h1{
+    position:relative;z-index:1;
+    font-size:28px;
+    text-align:center;
+    margin-bottom:4px;
+    background:linear-gradient(90deg,var(--cyan),var(--purple));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow:0 0 30px rgba(0,255,242,0.25);
+  }
+  .subtitle{
+    position:relative;z-index:1;
+    text-align:center;
+    color:#9a9ac0;
+    font-size:13px;
+    margin-bottom:28px;
+  }
+  .card{
+    position:relative;z-index:1;
+    width:100%;
+    max-width:480px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 0 0 1px rgba(0,255,242,0.05), 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .input-row{
+    display:flex;
+    gap:8px;
+  }
+  input[type=text]{
+    flex:1;
+    background:#0a0a14;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px;
+    color:#fff;
+    font-size:14px;
+    outline:none;
+    transition:.2s;
+  }
+  input[type=text]:focus{
+    border-color:var(--cyan);
+    box-shadow:0 0 0 3px rgba(0,255,242,0.12);
+  }
+  button.go{
+    background:linear-gradient(135deg,var(--cyan),var(--purple));
+    border:none;
+    border-radius:10px;
+    padding:0 20px;
+    color:#05050a;
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  button.go:active{transform:scale(.96);}
+  button.go:disabled{opacity:.5;cursor:default;}
+
+  .status{
+    margin-top:14px;
+    font-size:13px;
+    color:#9a9ac0;
+    min-height:18px;
+    text-align:center;
+  }
+  .status.err{color:#ff5d7a;}
+  .status.ok{color:var(--cyan);}
+
+  .result{
+    display:none;
+    margin-top:20px;
+    animation:fadein .3s ease;
+  }
+  @keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .video-wrap{
+    position:relative;
+    border-radius:14px;
+    overflow:hidden;
+    border:1px solid var(--border);
+    background:#000;
+  }
+  video{
+    width:100%;
+    display:block;
+    max-height:480px;
+  }
+  .meta{
+    margin-top:12px;
+    font-size:13px;
+    color:#c4c4e8;
+    line-height:1.5;
+    max-height:70px;
+    overflow-y:auto;
+  }
+  .meta b{color:var(--gold);}
+
+  .dl-row{
+    margin-top:16px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .dl-btn{
+    flex:1;
+    min-width:140px;
+    text-align:center;
+    text-decoration:none;
+    padding:13px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    border:1px solid var(--border);
+    transition:.15s;
+  }
+  .dl-btn.primary{
+    background:linear-gradient(135deg,var(--purple),#6a1fd0);
+    color:#fff;
+    border:none;
+  }
+  .dl-btn.gold{
+    background:transparent;
+    color:var(--gold);
+    border:1px solid var(--gold);
+  }
+  .dl-btn:active{transform:scale(.97);}
+
+  .history{
+    position:relative;z-index:1;
+    width:100%;
+    max-width:480px;
+    margin-top:22px;
+  }
+  .history-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .history-head h2{
+    font-size:13px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--gold);
+  }
+  .clear-btn{
+    background:none;
+    border:1px solid var(--border);
+    color:#9a9ac0;
+    font-size:11px;
+    padding:6px 10px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .clear-btn:active{transform:scale(.95);}
+  .history-empty{
+    text-align:center;
+    color:#55557a;
+    font-size:12px;
+    padding:18px 0;
+    border:1px dashed var(--border);
+    border-radius:12px;
+  }
+  .history-item{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:10px;
+    margin-bottom:8px;
+  }
+  .history-thumb{
+    width:44px;height:44px;
+    border-radius:8px;
+    background:#0a0a14;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--cyan);
+    font-size:18px;
+  }
+  .history-info{
+    flex:1;
+    min-width:0;
+  }
+  .history-info .h-title{
+    font-size:12px;
+    color:#e8e8ff;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .history-info .h-time{
+    font-size:10px;
+    color:#55557a;
+    margin-top:2px;
+  }
+  .history-actions{
+    display:flex;
+    gap:6px;
+  }
+  .h-btn{
+    width:30px;height:30px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#0a0a14;
+    color:var(--cyan);
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    text-decoration:none;
+  }
+  .h-btn.del{color:#ff5d7a;}
+  .h-btn:active{transform:scale(.9);}
+
+  footer{
+    position:relative;z-index:1;
+    margin-top:36px;
+    text-align:center;
+    font-size:11px;
+    color:#55557a;
+    line-height:1.6;
+  }
+  footer span{color:var(--cyan);}
+
+  .spinner{
+    width:16px;height:16px;
+    border:2px solid rgba(255,255,255,0.25);
+    border-top-color:var(--cyan);
+    border-radius:50%;
+    display:inline-block;
+    animation:spin .7s linear infinite;
+    vertical-align:middle;
+    margin-right:6px;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+  <div class="brand">DAYtzy Tools</div>
+  <h1>TT DOWNLOADER</h1>
+  <div class="subtitle">Tempel link TikTok, dapatkan video tanpa watermark</div>
+
+  <div class="card">
+    <div class="input-row">
+      <input type="text" id="urlInput" placeholder="https://www.tiktok.com/@user/video/...">
+      <button class="go" id="goBtn" onclick="processVideo()">Gas</button>
+    </div>
+    <div class="status" id="status"></div>
+
+    <div class="result" id="result">
+      <div class="video-wrap">
+        <video id="preview" controls playsinline></video>
+      </div>
+      <div class="meta" id="meta"></div>
+      <div class="dl-row">
+        <a class="dl-btn primary" id="dlNoWm" href="#" target="_blank" rel="noopener">⬇ Tanpa Watermark</a>
+        <a class="dl-btn gold" id="dlMp3" href="#" target="_blank" rel="noopener">🎵 Audio (MP3)</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="history">
+    <div class="history-head">
+      <h2>Riwayat</h2>
+      <button class="clear-btn" onclick="clearHistory()">Hapus semua</button>
+    </div>
+    <div id="historyList"></div>
+  </div>
+
+  <footer>
+    Dibuat dengan <span>DAYtzy</span> · dark neon build<br>
+    Data diambil via API pihak ketiga (tikwm). Gunakan hanya untuk video publik & hormati hak cipta pembuat konten.
+  </footer>
+
+<script>
+const input = document.getElementById('urlInput');
+const goBtn = document.getElementById('goBtn');
+const statusEl = document.getElementById('status');
+const resultEl = document.getElementById('result');
+const preview = document.getElementById('preview');
+const metaEl = document.getElementById('meta');
+const dlNoWm = document.getElementById('dlNoWm');
+const dlMp3 = document.getElementById('dlMp3');
+
+function setStatus(msg, type){
+  statusEl.textContent = msg || '';
+  statusEl.className = 'status' + (type ? ' ' + type : '');
+}
+
+async function processVideo(){
+  const url = input.value.trim();
+  if(!url){
+    setStatus('Masukin link TikTok dulu bro.', 'err');
+    return;
+  }
+  if(!url.includes('tiktok.com')){
+    setStatus('Link kelihatannya bukan dari TikTok.', 'err');
+    return;
+  }
+
+  goBtn.disabled = true;
+  resultEl.style.display = 'none';
+  setStatus('⏳ Lagi ambil data...', '');
+
+  try {
+    const data = await fetchFromTikwm(url);
+    if(!data){
+      setStatus('Gagal ambil data. Coba link lain atau ulangi lagi.', 'err');
+      goBtn.disabled = false;
+      return;
+    }
+
+    preview.src = data.play;
+    dlNoWm.href = data.play;
+    dlNoWm.setAttribute('download', 'daytzy_tiktok.mp4');
+    dlMp3.href = data.music || data.play;
+    dlMp3.setAttribute('download', 'daytzy_tiktok_audio.mp3');
+
+    metaEl.innerHTML = `<b>${escapeHtml(data.author || 'Unknown')}</b><br>${escapeHtml(data.title || '')}`;
+
+    resultEl.style.display = 'block';
+    setStatus('✅ Berhasil! Video siap diunduh.', 'ok');
+
+    saveToHistory({
+      title: data.title || 'Tanpa judul',
+      author: data.author || '',
+      play: data.play,
+      music: data.music || data.play,
+      time: Date.now()
+    });
+  } catch(e){
+    console.error(e);
+    setStatus('Error: API sedang bermasalah atau diblokir CORS. Coba lagi nanti.', 'err');
+  }
+
+  goBtn.disabled = false;
+}
+
+// Ambil data dari API tikwm (publik, gratis)
+async function fetchFromTikwm(url){
+  const endpoint = 'https://www.tikwm.com/api/?url=' + encodeURIComponent(url) + '&hd=1';
+  const res = await fetch(endpoint);
+  if(!res.ok) throw new Error('network');
+  const json = await res.json();
+  if(json.code !== 0 || !json.data) return null;
+
+  const d = json.data;
+  return {
+    play: d.hdplay || d.play,
+    music: d.music,
+    title: d.title,
+    author: d.author ? d.author.nickname : ''
+  };
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+input.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') processVideo();
+});
+
+// ===== Riwayat (localStorage) =====
+const HISTORY_KEY = 'daytzy_tt_history';
+const MAX_HISTORY = 20;
+
+function getHistory(){
+  try{
+    return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+  }catch(e){
+    return [];
+  }
+}
+
+function saveToHistory(item){
+  let hist = getHistory();
+  hist.unshift(item);
+  if(hist.length > MAX_HISTORY) hist = hist.slice(0, MAX_HISTORY);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+  renderHistory();
+}
+
+function clearHistory(){
+  if(!confirm('Hapus semua riwayat download?')) return;
+  localStorage.removeItem(HISTORY_KEY);
+  renderHistory();
+}
+
+function deleteHistoryItem(idx){
+  let hist = getHistory();
+  hist.splice(idx, 1);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+  renderHistory();
+}
+
+function timeAgo(ts){
+  const diff = Math.floor((Date.now() - ts) / 1000);
+  if(diff < 60) return 'Baru saja';
+  if(diff < 3600) return Math.floor(diff/60) + ' menit lalu';
+  if(diff < 86400) return Math.floor(diff/3600) + ' jam lalu';
+  return Math.floor(diff/86400) + ' hari lalu';
+}
+
+function renderHistory(){
+  const hist = getHistory();
+  const listEl = document.getElementById('historyList');
+
+  if(hist.length === 0){
+    listEl.innerHTML = '<div class="history-empty">Belum ada riwayat download.</div>';
+    return;
+  }
+
+  listEl.innerHTML = hist.map((item, idx) => `
+    <div class="history-item">
+      <div class="history-thumb">▶</div>
+      <div class="history-info">
+        <div class="h-title">${escapeHtml(item.title)}</div>
+        <div class="h-time">${escapeHtml(item.author)} · ${timeAgo(item.time)}</div>
+      </div>
+      <div class="history-actions">
+        <a class="h-btn" href="${item.play}" target="_blank" rel="noopener" download="daytzy_tiktok.mp4" title="Unduh lagi">⬇</a>
+        <button class="h-btn del" onclick="deleteHistoryItem(${idx})" title="Hapus">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderHistory();
+</script>
+</body>
+</html>
